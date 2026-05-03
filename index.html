@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tools Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #060810;
+    --bg2: #0d1117;
+    --surface: #111622;
+    --surface2: #171f2e;
+    --border: rgba(255,255,255,0.07);
+    --border-glow: rgba(255,255,255,0.15);
+    --text: #f0f4ff;
+    --muted: #7a8599;
+    --dim: #4a5568;
+
+    --purple: #a78bfa;
+    --purple-dark: #6d28d9;
+    --purple-glow: rgba(167,139,250,0.25);
+
+    --teal: #2dd4bf;
+    --teal-dark: #0d9488;
+    --teal-glow: rgba(45,212,191,0.25);
+
+    --coral: #fb7185;
+    --coral-dark: #e11d48;
+    --coral-glow: rgba(251,113,133,0.25);
+
+    --blue: #60a5fa;
+    --blue-dark: #2563eb;
+    --blue-glow: rgba(96,165,250,0.25);
+
+    --amber: #fbbf24;
+    --amber-dark: #d97706;
+    --amber-glow: rgba(251,191,36,0.25);
+
+    --green: #4ade80;
+    --green-dark: #16a34a;
+    --green-glow: rgba(74,222,128,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND EFFECTS ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(109,40,217,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(45,212,191,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 60% 40%, rgba(96,165,250,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 0.5px solid var(--border-glow);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .header-eyebrow span { color: var(--purple); font-size: 14px; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, #c4b5fd 40%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+
+  .header-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .flip-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2rem;
+    font-size: 13px;
+    color: var(--dim);
+    animation: pulse 2s ease infinite;
+  }
+
+  .flip-hint svg { width: 16px; height: 16px; }
+
+  /* ── GRID ── */
+  .grid {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── FLIP CARD ── */
+  .card-wrap {
+    perspective: 1200px;
+    height: 420px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card-wrap:nth-child(1) { animation-delay: 0.1s; }
+  .card-wrap:nth-child(2) { animation-delay: 0.2s; }
+  .card-wrap:nth-child(3) { animation-delay: 0.3s; }
+  .card-wrap:nth-child(4) { animation-delay: 0.4s; }
+  .card-wrap:nth-child(5) { animation-delay: 0.5s; }
+  .card-wrap:nth-child(6) { animation-delay: 0.6s; }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card-wrap:hover .card-inner,
+  .card-wrap.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-front, .card-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* ── FRONT FACE ── */
+  .card-front {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* animated border glow */
+  .card-front::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 21px;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--c1), var(--c2), transparent 60%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 1;
+  }
+
+  .card-wrap:hover .card-front::before { opacity: 1; }
+
+  /* shimmer sweep */
+  .card-front::after {
+    content: '';
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 40%;
+    height: 180%;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,0.04) 50%, transparent);
+    transform: skewX(-20deg);
+    transition: left 0.7s ease;
+    z-index: 2;
+  }
+
+  .card-wrap:hover .card-front::after {
+    left: 130%;
+  }
+
+  .card-hero {
+    flex: 0 0 140px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--c1-dim) 0%, var(--c2-dim) 100%);
+    opacity: 0.15;
+  }
+
+  .card-hero-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .card-icon {
+    position: relative;
+    z-index: 2;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 8px 32px var(--c1-glow);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .card-category {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c1);
+    background: rgba(0,0,0,0.4);
+    border: 0.5px solid var(--c1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+
+  .card-body {
+    flex: 1;
+    padding: 1.25rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .card-tagline {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .card-sections {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .section-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c1);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .section-content { flex: 1; }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c1);
+    margin-bottom: 2px;
+  }
+
+  .section-text {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .kw { color: var(--text); font-weight: 500; }
+
+  .card-footer {
+    padding: 12px 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-url {
+    font-size: 11px;
+    color: var(--dim);
+    font-family: 'DM Sans', monospace;
+  }
+
+  .flip-indicator {
+    font-size: 11px;
+    color: var(--c1);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .card-wrap:hover .flip-indicator { opacity: 1; }
+
+  /* ── BACK FACE ── */
+  .card-back {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-back::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--c1-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card-back::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    left: -60px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--c2-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .back-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 2;
+  }
+
+  .back-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c1);
+    background: var(--c1-glow);
+    border: 0.5px solid var(--c1);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+  }
+
+  .back-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .back-subtitle {
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .back-content {
+    flex: 1;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .problem-block {
+    background: rgba(0,0,0,0.3);
+    border: 0.5px solid var(--border-glow);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+
+  .problem-block-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c1);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .problem-block-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: linear-gradient(to right, var(--c1), transparent);
+  }
+
+  .problem-text {
+    font-size: 13px;
+    color: #c5ccdb;
+    line-height: 1.65;
+  }
+
+  .hack-block {
+    background: linear-gradient(135deg, var(--c1-glow), var(--c2-glow));
+    border: 0.5px solid var(--c1);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+
+  .hack-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c2);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hack-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: linear-gradient(to right, var(--c2), transparent);
+  }
+
+  .hack-text {
+    font-size: 13px;
+    color: #c5ccdb;
+    line-height: 1.65;
+  }
+
+  .back-footer {
+    padding: 12px 1.5rem;
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .back-cta {
+    font-size: 12px;
+    color: var(--c1);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ── CARD THEMES ── */
+  .c-purple { --c1: var(--purple); --c2: #818cf8; --c1-dim: #6d28d9; --c2-dim: #4338ca; --c1-glow: var(--purple-glow); --c2-glow: rgba(129,140,248,0.2); }
+  .c-teal   { --c1: var(--teal);   --c2: #22d3ee; --c1-dim: #0d9488; --c2-dim: #0891b2; --c1-glow: var(--teal-glow);   --c2-glow: rgba(34,211,238,0.2); }
+  .c-coral  { --c1: var(--coral);  --c2: #f97316; --c1-dim: #e11d48; --c2-dim: #ea580c; --c1-glow: var(--coral-glow);  --c2-glow: rgba(249,115,22,0.2); }
+  .c-blue   { --c1: var(--blue);   --c2: #818cf8; --c1-dim: #2563eb; --c2-dim: #4338ca; --c1-glow: var(--blue-glow);   --c2-glow: rgba(129,140,248,0.2); }
+  .c-amber  { --c1: var(--amber);  --c2: #fb923c; --c1-dim: #d97706; --c2-dim: #ea580c; --c1-glow: var(--amber-glow);  --c2-glow: rgba(251,146,60,0.2); }
+  .c-green  { --c1: var(--green);  --c2: #34d399; --c1-dim: #16a34a; --c2-dim: #059669; --c1-glow: var(--green-glow);  --c2-glow: rgba(52,211,153,0.2); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-6px); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
+  }
+
+  @keyframes borderSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+    font-size: 13px;
+    color: var(--dim);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; padding: 0 1rem 4rem; }
+    .card-wrap { height: 440px; }
+    h1 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<header>
+  <div class="header-eyebrow">
+    <span>✦</span> 6 Essential AI Tools · Hover to flip
+  </div>
+  <h1>AI Tools<br>Dashboard</h1>
+  <p class="header-sub">Master the tools shaping modern marketing, design, and growth. Hover each card to reveal the problem it solves.</p>
+  <div class="flip-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+    Hover cards to flip · Click to toggle
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- ── 1. SPARKTORO ── -->
+  <div class="card-wrap c-purple" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-hero">
+          <div class="card-hero-bg"></div>
+          <div class="card-hero-pattern"></div>
+          <div class="card-icon">🔭</div>
+          <span class="card-category">Audience Intelligence</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-name">Sparktoro</div>
+            <div class="card-tagline">Discover where your audience truly lives online — podcasts, sites, and social accounts they actually trust.</div>
+          </div>
+          <div class="card-sections">
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">What it does</div>
+                <div class="section-text">Analyzes <span class="kw">millions of public profiles</span> to reveal the exact sources your target audience trusts — no surveys, no guesswork.</div>
+              </div>
+            </div>
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">Pro idea</div>
+                <div class="section-text">Before launching, run a report on your ideal customer persona and <span class="kw">build your entire pre-launch distribution strategy</span> in one afternoon.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">sparktoro.com</span>
+          <span class="flip-indicator">Flip for more →</span>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-header">
+          <div class="back-tag">🎯 Problem It Solves</div>
+          <div class="back-title">Sparktoro</div>
+          <div class="back-subtitle">Audience Intelligence Platform</div>
+        </div>
+        <div class="back-content">
+          <div class="problem-block">
+            <div class="problem-block-label">The Problem</div>
+            <div class="problem-text">Marketers waste <strong>thousands in ad budget</strong> targeting the wrong channels. Without data, guessing where your audience spends time online is pure luck — and luck is expensive.</div>
+          </div>
+          <div class="problem-block">
+            <div class="problem-block-label">How It Solves It</div>
+            <div class="problem-text">Sparktoro tells you <strong>exactly where to advertise, guest post, or sponsor</strong> by showing you the podcasts, YouTube channels, subreddits, and websites your real audience already consumes daily.</div>
+          </div>
+          <div class="hack-block">
+            <div class="hack-label">✦ Pro Hack</div>
+            <div class="hack-text">Run a competitor's URL through Sparktoro to <strong>steal their entire distribution playbook</strong> — see every channel they're winning attention from, then out-target them.</div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <span class="card-url">sparktoro.com</span>
+          <span class="back-cta">↩ Flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 2. ANSWERTHEPUBLIC ── -->
+  <div class="card-wrap c-teal" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-hero">
+          <div class="card-hero-bg"></div>
+          <div class="card-hero-pattern"></div>
+          <div class="card-icon">🌐</div>
+          <span class="card-category">Search Insight</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-name">AnswerThePublic</div>
+            <div class="card-tagline">Visualize every question people search for around any topic — straight from real autocomplete data.</div>
+          </div>
+          <div class="card-sections">
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">What it does</div>
+                <div class="section-text">Enter a keyword, get hundreds of <span class="kw">question-based queries</span> grouped by who, what, why, how — powered by Google & Bing autocomplete.</div>
+              </div>
+            </div>
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">Pro idea</div>
+                <div class="section-text">Run a competitor's brand name and capture every <span class="kw">"vs" and "alternative"</span> query — then build landing pages for each one.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">answerthepublic.com</span>
+          <span class="flip-indicator">Flip for more →</span>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-header">
+          <div class="back-tag">🎯 Problem It Solves</div>
+          <div class="back-title">AnswerThePublic</div>
+          <div class="back-subtitle">Search Intent Discovery</div>
+        </div>
+        <div class="back-content">
+          <div class="problem-block">
+            <div class="problem-block-label">The Problem</div>
+            <div class="problem-text">Content creators publish articles <strong>nobody searches for</strong>. Without knowing real search intent, even great writing disappears into the void with zero traffic or engagement.</div>
+          </div>
+          <div class="problem-block">
+            <div class="problem-block-label">How It Solves It</div>
+            <div class="problem-text">AnswerThePublic surfaces <strong>real, proven search queries</strong> so every blog post, video, or FAQ is built around demand that already exists — driving organic traffic from day one.</div>
+          </div>
+          <div class="hack-block">
+            <div class="hack-label">✦ Pro Hack</div>
+            <div class="hack-text">Schedule weekly reports for your niche keywords. When <strong>new trending questions appear</strong>, publish within 48 hours — you'll rank before any competitor even notices the trend.</div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <span class="card-url">answerthepublic.com</span>
+          <span class="back-cta">↩ Flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 3. DESIGN.COM ── -->
+  <div class="card-wrap c-coral" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-hero">
+          <div class="card-hero-bg"></div>
+          <div class="card-hero-pattern"></div>
+          <div class="card-icon">✦</div>
+          <span class="card-category">Brand & Design AI</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-name">Design.com</div>
+            <div class="card-tagline">Generate complete brand identities — logos, palettes, websites — in minutes using AI that understands your vision.</div>
+          </div>
+          <div class="card-sections">
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">What it does</div>
+                <div class="section-text">Answer a few questions and get a <span class="kw">full visual identity kit</span> — logo variations, brand colors, typography, and a ready-to-publish website.</div>
+              </div>
+            </div>
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">Pro idea</div>
+                <div class="section-text">Spin up <span class="kw">3 different MVP brand directions</span> in a day, test with landing pages, and double down on whichever converts best.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">design.com</span>
+          <span class="flip-indicator">Flip for more →</span>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-header">
+          <div class="back-tag">🎯 Problem It Solves</div>
+          <div class="back-title">Design.com</div>
+          <div class="back-subtitle">AI Brand Identity Generator</div>
+        </div>
+        <div class="back-content">
+          <div class="problem-block">
+            <div class="problem-block-label">The Problem</div>
+            <div class="problem-text">Solo founders and small businesses <strong>can't afford a branding agency</strong>. Hiring a designer for a logo + brand kit costs $2,000–$10,000 and takes weeks — a luxury most startups don't have.</div>
+          </div>
+          <div class="problem-block">
+            <div class="problem-block-label">How It Solves It</div>
+            <div class="problem-text">Design.com delivers <strong>agency-quality brand assets in under 10 minutes</strong> — complete with logo, color system, fonts, and a live website — for a fraction of the cost, no design skills needed.</div>
+          </div>
+          <div class="hack-block">
+            <div class="hack-label">✦ Pro Hack</div>
+            <div class="hack-text">Build a <strong>white-label branding micro-agency</strong> — use Design.com to produce identity kits for local businesses at $500 each, delivered in a day. Zero overhead, pure margin.</div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <span class="card-url">design.com</span>
+          <span class="back-cta">↩ Flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 4. CLAY AI ── -->
+  <div class="card-wrap c-blue" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-hero">
+          <div class="card-hero-bg"></div>
+          <div class="card-hero-pattern"></div>
+          <div class="card-icon">⚡</div>
+          <span class="card-category">Data Enrichment</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-name">Clay AI</div>
+            <div class="card-tagline">Enrich any contact list with 50+ data sources and auto-write hyper-personalized outreach at scale.</div>
+          </div>
+          <div class="card-sections">
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">What it does</div>
+                <div class="section-text">Pulls live data from LinkedIn, Clearbit, Apollo and more to <span class="kw">enrich leads automatically</span>, then writes personalized messages based on that context.</div>
+              </div>
+            </div>
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">Pro idea</div>
+                <div class="section-text">Build a <span class="kw">trigger-based outreach machine</span> — when a company posts a new job, Clay auto-enriches the hiring manager and sends a perfectly timed pitch.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">clay.com</span>
+          <span class="flip-indicator">Flip for more →</span>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-header">
+          <div class="back-tag">🎯 Problem It Solves</div>
+          <div class="back-title">Clay AI</div>
+          <div class="back-subtitle">Automated Lead Enrichment</div>
+        </div>
+        <div class="back-content">
+          <div class="problem-block">
+            <div class="problem-block-label">The Problem</div>
+            <div class="problem-text">Sales teams waste <strong>3–4 hours per day</strong> manually researching prospects on LinkedIn, company websites, and news feeds before writing a single personalized email — and it still feels generic.</div>
+          </div>
+          <div class="problem-block">
+            <div class="problem-block-label">How It Solves It</div>
+            <div class="problem-text">Clay <strong>collapses research + writing into one automated step</strong> at scale — enriching 1,000 leads and generating personalized outreach copy in the time it used to take to research 10.</div>
+          </div>
+          <div class="hack-block">
+            <div class="hack-label">✦ Pro Hack</div>
+            <div class="hack-text">Pair Clay + Instantly AI to build a <strong>fully autonomous outbound engine</strong> — Clay enriches and writes, Instantly delivers. A $10K/month revenue machine running 24/7 without an SDR.</div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <span class="card-url">clay.com</span>
+          <span class="back-cta">↩ Flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 5. INSTANTLY AI ── -->
+  <div class="card-wrap c-amber" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-hero">
+          <div class="card-hero-bg"></div>
+          <div class="card-hero-pattern"></div>
+          <div class="card-icon">📨</div>
+          <span class="card-category">Cold Email Automation</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-name">Instantly AI</div>
+            <div class="card-tagline">Send thousands of personalized cold emails daily with smart warmup and AI-driven follow-up sequences.</div>
+          </div>
+          <div class="card-sections">
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">What it does</div>
+                <div class="section-text">Manages <span class="kw">unlimited sending accounts</span>, auto-warms them for inbox placement, and uses AI to personalize copy at volume without spam triggers.</div>
+              </div>
+            </div>
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">Pro idea</div>
+                <div class="section-text">Pair with Clay for a <span class="kw">fully autonomous outbound engine</span> — Clay enriches and writes, Instantly delivers and follows up. Books meetings while you sleep.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">instantly.ai</span>
+          <span class="flip-indicator">Flip for more →</span>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-header">
+          <div class="back-tag">🎯 Problem It Solves</div>
+          <div class="back-title">Instantly AI</div>
+          <div class="back-subtitle">Cold Email Deliverability Engine</div>
+        </div>
+        <div class="back-content">
+          <div class="problem-block">
+            <div class="problem-block-label">The Problem</div>
+            <div class="problem-text">Cold email campaigns <strong>land in spam folders</strong> or get entire domains banned. Bulk sending without proper warmup destroys sender reputation — meaning zero replies, zero meetings, wasted budget.</div>
+          </div>
+          <div class="problem-block">
+            <div class="problem-block-label">How It Solves It</div>
+            <div class="problem-text">Instantly's <strong>warmup infrastructure and domain rotation</strong> keeps emails in primary inboxes. Reply rates jump from ~0.5% (spam) to 3–8% (inbox) — a 10x improvement in pipeline generation.</div>
+          </div>
+          <div class="hack-block">
+            <div class="hack-label">✦ Pro Hack</div>
+            <div class="hack-text">Run <strong>A/B tests across 10 subject line variations simultaneously</strong> across multiple domains. Instantly's analytics reveal the winner in 48 hours — then auto-scale the best performer.</div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <span class="card-url">instantly.ai</span>
+          <span class="back-cta">↩ Flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 6. ZAPIER AI ── -->
+  <div class="card-wrap c-green" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-hero">
+          <div class="card-hero-bg"></div>
+          <div class="card-hero-pattern"></div>
+          <div class="card-icon">🔗</div>
+          <span class="card-category">Workflow Automation</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-name">Zapier AI</div>
+            <div class="card-tagline">Describe an automation in plain English and Zapier AI builds the entire multi-step workflow — connecting 7,000+ apps.</div>
+          </div>
+          <div class="card-sections">
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">What it does</div>
+                <div class="section-text">Creates <span class="kw">complex cross-app automations</span> from natural language — suggesting triggers, actions, and logic steps with zero code or drag-and-drop required.</div>
+              </div>
+            </div>
+            <div class="section-row">
+              <div class="section-dot"></div>
+              <div class="section-content">
+                <div class="section-label">Pro idea</div>
+                <div class="section-text">Build an <span class="kw">AI-powered client onboarding system</span> — contract signed triggers docs, welcome email, Notion project, calendar invite, and Slack alert. Zero manual steps.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">zapier.com</span>
+          <span class="flip-indicator">Flip for more →</span>
+        </div>
+      </div>
+      <div class="card-back">
+        <div class="back-header">
+          <div class="back-tag">🎯 Problem It Solves</div>
+          <div class="back-title">Zapier AI</div>
+          <div class="back-subtitle">Natural Language Automation</div>
+        </div>
+        <div class="back-content">
+          <div class="problem-block">
+            <div class="problem-block-label">The Problem</div>
+            <div class="problem-text">Non-technical teams are <strong>bottlenecked by repetitive manual tasks</strong> — copy-pasting data between apps, sending the same emails, updating spreadsheets — stealing hours every single day.</div>
+          </div>
+          <div class="problem-block">
+            <div class="problem-block-label">How It Solves It</div>
+            <div class="problem-text">Zapier AI <strong>democratizes automation</strong> — anyone on your team can describe a workflow in plain English and have it running across 7,000+ apps in minutes, no IT ticket required.</div>
+          </div>
+          <div class="hack-block">
+            <div class="hack-label">✦ Pro Hack</div>
+            <div class="hack-text">Build an <strong>"operations clone" of yourself</strong> — map every recurring task you do weekly into Zapier automations. Reclaim 10+ hours per week to focus on strategy instead of busywork.</div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <span class="card-url">zapier.com</span>
+          <span class="back-cta">↩ Flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Built with care · 6 AI tools every modern professional should know · Hover cards to flip
+</footer>
+
+</body>
+</html>
